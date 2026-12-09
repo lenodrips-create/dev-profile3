@@ -67,7 +67,7 @@ function Label({ children }: { children: React.ReactNode }) {
 
 export default function AboutPage() {
   return (
-    <main className="min-h-svh bg-[#0a0a0b] text-neutral-200 selection:bg-neutral-200 selection:text-black">
+    <main className="min-h-svh bg-white text-neutral-800 selection:bg-black selection:text-white">
       {/* Hero */}
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden px-6 pt-10 pb-24 md:px-10">
         <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-full md:w-[55%]">
@@ -75,10 +75,10 @@ export default function AboutPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={asset(PORTRAIT)} alt="" className="size-full object-cover object-[50%_20%]" />
           ) : (
-            <div className="size-full bg-[radial-gradient(60%_55%_at_55%_40%,#2a2a2e_0%,#141416_55%,transparent_100%)]" />
+            <div className="size-full bg-[radial-gradient(60%_55%_at_55%_40%,#e4e4e7_0%,#f4f4f5_55%,transparent_100%)]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0b] via-[#0a0a0b]/40 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
         </div>
 
         <Reveal>
@@ -86,17 +86,17 @@ export default function AboutPage() {
         </Reveal>
 
         <div className="mt-auto max-w-3xl pt-24">
-          <Reveal as="h1" className="text-[clamp(2.75rem,7vw,6rem)] leading-[1.02] font-light tracking-[-0.035em] text-neutral-100">
+          <Reveal as="h1" className="text-[clamp(2.75rem,7vw,6rem)] leading-[1.02] font-light tracking-[-0.035em] text-black">
             One developer.
             <br />
             Every layer of the build.
           </Reveal>
-          <Reveal delay={150} className="mt-10 max-w-sm text-lg leading-snug text-neutral-300 md:text-xl">
+          <Reveal delay={150} className="mt-10 max-w-sm text-lg leading-snug text-neutral-700 md:text-xl">
             From voice assistants to web browsers, I design and build software end to end: the idea, the code and the final detail.
           </Reveal>
         </div>
 
-        <Reveal delay={300} className="mt-14 grid grid-cols-1 gap-2 border-t border-neutral-800 pt-5 text-xs text-neutral-400 sm:grid-cols-3">
+        <Reveal delay={300} className="mt-14 grid grid-cols-1 gap-2 border-t border-neutral-200 pt-5 text-xs text-neutral-600 sm:grid-cols-3">
           <span>Independent Software Developer</span>
           <span className="sm:text-center">AI / Web / Desktop</span>
           <span className="sm:text-right">Lennon Helman</span>
@@ -109,11 +109,11 @@ export default function AboutPage() {
           <Label>About me</Label>
         </Reveal>
         <div>
-          <Reveal as="p" className="max-w-3xl text-2xl leading-[1.3] font-light tracking-[-0.015em] text-neutral-100 md:text-[2rem]">
+          <Reveal as="p" className="max-w-3xl text-2xl leading-[1.3] font-light tracking-[-0.015em] text-black md:text-[2rem]">
             I don&apos;t stick to one kind of software. I&apos;ve built a voice assistant, a multi-agent AI terminal, a Bible reading app and a
             web browser, and each one taught me something the next one needed.
           </Reveal>
-          <div className="mt-16 grid max-w-3xl gap-10 text-[15px] leading-relaxed text-neutral-400 sm:grid-cols-2">
+          <div className="mt-16 grid max-w-3xl gap-10 text-[15px] leading-relaxed text-neutral-600 sm:grid-cols-2">
             <Reveal delay={100} as="p">
               I work across languages and platforms (Python, TypeScript, Rust, C++ and the web), picking the tool that fits the problem rather
               than the one I happen to know best.
@@ -135,24 +135,24 @@ export default function AboutPage() {
           {APPROACH.map((step, i) => (
             <article
               key={step.title}
-              className="sticky mb-6 grid min-h-[70svh] gap-10 rounded-2xl border border-white/[0.06] bg-[#141517] p-6 shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.8)] md:grid-cols-2 md:p-10"
+              className="sticky mb-6 grid min-h-[70svh] gap-10 rounded-2xl border border-black/[0.06] bg-[#f4f4f5] p-6 shadow-[0_-20px_60px_-24px_rgb(0_0_0/0.18)] md:grid-cols-2 md:p-10"
               style={{ top: `${72 + i * 28}px` }}
             >
               <div className="flex flex-col">
                 <p className="font-mono text-xs text-neutral-500">{String(i + 1).padStart(2, "0")}</p>
                 <div className="mt-auto pt-10">
-                  <span className="inline-flex size-24 items-center justify-center rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.01] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] md:size-32">
-                    <step.icon aria-hidden="true" strokeWidth={1} className="size-11 text-neutral-300 md:size-14" />
+                  <span className="inline-flex size-24 items-center justify-center rounded-2xl border border-black/[0.08] bg-gradient-to-b from-white to-white/40 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] md:size-32">
+                    <step.icon aria-hidden="true" strokeWidth={1} className="size-11 text-neutral-700 md:size-14" />
                   </span>
                 </div>
               </div>
               <div className="flex flex-col">
-                <h2 className="text-[clamp(2.5rem,6vw,5rem)] leading-none font-light tracking-[-0.035em] text-neutral-100">{step.title}</h2>
-                <p className="mt-auto max-w-md pt-16 text-lg leading-snug text-neutral-300">{step.text}</p>
+                <h2 className="text-[clamp(2.5rem,6vw,5rem)] leading-none font-light tracking-[-0.035em] text-black">{step.title}</h2>
+                <p className="mt-auto max-w-md pt-16 text-lg leading-snug text-neutral-700">{step.text}</p>
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {step.tags.map((tag) => (
-                    <li key={tag} className="rounded-full border border-neutral-700 px-3 py-1 text-xs text-neutral-400">
-                      <span className="mr-1.5 text-neutral-600">◦</span>
+                    <li key={tag} className="rounded-full border border-neutral-300 px-3 py-1 text-xs text-neutral-600">
+                      <span className="mr-1.5 text-neutral-400">◦</span>
                       {tag}
                     </li>
                   ))}
@@ -170,24 +170,24 @@ export default function AboutPage() {
             <Label>Why me</Label>
           </Reveal>
           <div>
-            <Reveal as="h2" className="max-w-3xl text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.05] font-light tracking-[-0.03em] text-neutral-100">
+            <Reveal as="h2" className="max-w-3xl text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.05] font-light tracking-[-0.03em] text-black">
               Good software is a series of good decisions.
             </Reveal>
-            <Reveal delay={120} as="p" className="mt-6 max-w-md text-neutral-400">
+            <Reveal delay={120} as="p" className="mt-6 max-w-md text-neutral-600">
               Writing code can seem easy. Knowing what to build, what to leave out and why is the real work.
             </Reveal>
           </div>
         </div>
-        <ol className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-20 grid gap-px overflow-hidden rounded-2xl border border-black/[0.08] bg-black/[0.08] sm:grid-cols-2 lg:grid-cols-4">
           {WHY.map((item, i) => (
-            <Reveal as="li" key={item.title.join(" ")} delay={i * 100} className="flex flex-col bg-[#0f0f11] p-6 md:p-8">
+            <Reveal as="li" key={item.title.join(" ")} delay={i * 100} className="flex flex-col bg-white p-6 md:p-8">
               <p className="font-mono text-xs text-neutral-500">{String(i + 1).padStart(2, "0")}</p>
-              <h3 className="mt-12 text-2xl leading-tight font-light tracking-[-0.02em] text-neutral-100">
+              <h3 className="mt-12 text-2xl leading-tight font-light tracking-[-0.02em] text-black">
                 {item.title[0]}
                 <br />
                 {item.title[1]}
               </h3>
-              <p className="mt-6 text-sm leading-relaxed text-neutral-400">{item.text}</p>
+              <p className="mt-6 text-sm leading-relaxed text-neutral-600">{item.text}</p>
             </Reveal>
           ))}
         </ol>
@@ -199,33 +199,33 @@ export default function AboutPage() {
           <Reveal>
             <Label>Selected work</Label>
           </Reveal>
-          <ul className="border-t border-neutral-800">
+          <ul className="border-t border-neutral-200">
             {PROJECTS.map((project, i) => (
-              <Reveal as="li" key={project.name} delay={i * 80} className="border-b border-neutral-800">
+              <Reveal as="li" key={project.name} delay={i * 80} className="border-b border-neutral-200">
                 <a
                   href={project.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-baseline justify-between gap-6 py-6 transition-colors hover:text-white"
+                  className="group flex items-baseline justify-between gap-6 py-6 transition-colors hover:text-black"
                 >
-                  <span className="text-3xl font-light tracking-[-0.025em] text-neutral-100 md:text-5xl">{project.name}</span>
-                  <span className="text-sm text-neutral-500 transition-colors group-hover:text-neutral-300">{project.kind} ↗</span>
+                  <span className="text-3xl font-light tracking-[-0.025em] text-black md:text-5xl">{project.name}</span>
+                  <span className="text-sm text-neutral-500 transition-colors group-hover:text-neutral-800">{project.kind} ↗</span>
                 </a>
               </Reveal>
             ))}
           </ul>
         </div>
         <Reveal className="mt-32 flex flex-col items-start gap-8 md:items-center md:text-center">
-          <h2 className="text-[clamp(2.5rem,7vw,6rem)] leading-none font-light tracking-[-0.035em] text-neutral-100">Let&apos;s build something.</h2>
+          <h2 className="text-[clamp(2.5rem,7vw,6rem)] leading-none font-light tracking-[-0.035em] text-black">Let&apos;s build something.</h2>
           <div className="flex flex-wrap gap-3">
-            <Link href="/works" className="rounded-full bg-neutral-100 px-6 py-3 text-sm font-medium text-black transition-opacity hover:opacity-80">
+            <Link href="/works" className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-80">
               See the work
             </Link>
             <a
               href="https://github.com/lenodrips-create"
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-neutral-700 px-6 py-3 text-sm text-neutral-200 transition-colors hover:border-neutral-400"
+              className="rounded-full border border-neutral-300 px-6 py-3 text-sm text-neutral-800 transition-colors hover:border-neutral-500"
             >
               GitHub ↗
             </a>
