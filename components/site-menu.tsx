@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 const LINKS: { label: string; href?: string }[] = [
   { label: "Home", href: "/" },
   { label: "Works", href: "/works" },
-  { label: "About" },
+  { label: "About", href: "/about" },
   { label: "Contact" },
 ]
 
