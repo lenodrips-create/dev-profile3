@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 
-// The site's navigation: a plain white "Menu" button at the bottom centre that
+// The site's navigation: a white "Menu" button at the bottom centre that
 // swoops a full-screen white sheet up from the bottom of the viewport.
 
 const LINKS: { label: string; href?: string }[] = [
@@ -63,22 +63,60 @@ export function SiteMenu() {
 
   return (
     <>
-      <button
-        ref={menuButton}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls="site-menu"
-        onClick={() => setOpen(true)}
+      {/* the button leans a little toward the pointer; on hover black fills it
+          from the bottom, the same way the menu sheet swoops in */}
+      <div
         className={cn(
-          "fixed bottom-6 left-1/2 z-40 -translate-x-1/2 cursor-pointer rounded-lg bg-white px-7 py-3 text-[15px] leading-none font-medium tracking-[-0.01em] text-black",
-          "shadow-[0_1px_0_rgb(0_0_0/0.04),0_8px_24px_-10px_rgb(0_0_0/0.25)] ring-1 ring-black/10",
-          "transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400",
+          "fixed bottom-6 left-1/2 z-40 -translate-x-1/2 transition-opacity duration-300",
           open && "pointer-events-none opacity-0",
         )}
       >
-        Menu
-      </button>
+        <button
+          ref={menuButton}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls="site-menu"
+          onClick={() => setOpen(true)}
+          onPointerMove={(event) => {
+            if (event.pointerType !== "mouse") return
+            const box = event.currentTarget.getBoundingClientRect()
+            const x = (event.clientX - box.left - box.width / 2) * 0.25
+            const y = (event.clientY - box.top - box.height / 2) * 0.35
+            event.currentTarget.style.transform = `translate3d(${x}px, ${y}px, 0)`
+          }}
+          onPointerLeave={(event) => {
+            event.currentTarget.style.transform = ""
+          }}
+          className={cn(
+            "group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-xl bg-white py-3 pr-6 pl-5 text-[15px] leading-none font-medium tracking-[-0.01em] text-black",
+            "shadow-[0_1px_0_rgb(0_0_0/0.04),0_10px_30px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/10",
+            "transition-[transform,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-white hover:ring-white/25 hover:shadow-[0_1px_0_rgb(0_0_0/0.04),0_16px_36px_-12px_rgb(0_0_0/0.5)]",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 active:scale-[0.97]",
+          )}
+        >
+          <span
+            aria-hidden
+            className="absolute inset-0 translate-y-[101%] rounded-[inherit] bg-black transition-transform duration-500 group-hover:translate-y-0"
+            style={{ transitionTimingFunction: SWOOP }}
+          />
+          {/* two lines: the short one grows on hover */}
+          <span aria-hidden className="relative flex w-4 flex-col gap-[5px]">
+            <span className="h-[1.5px] w-full rounded-full bg-current transition-transform duration-500 group-hover:translate-x-0.5" />
+            <span className="h-[1.5px] w-1/2 rounded-full bg-current transition-[width] duration-500 group-hover:w-full" />
+          </span>
+          {/* the word rolls up and a copy rolls in from below */}
+          <span className="relative block h-[1em] overflow-hidden">
+            <span
+              className="block transition-transform duration-500 group-hover:-translate-y-1/2"
+              style={{ transitionTimingFunction: SWOOP }}
+            >
+              <span className="block h-[1em]">Menu</span>
+              <span aria-hidden className="block h-[1em]">Menu</span>
+            </span>
+          </span>
+        </button>
+      </div>
 
       <div
         id="site-menu"
