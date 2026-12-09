@@ -22,6 +22,7 @@ export default function Home() {
         waveDuration={2800}
         distance={16}
         zoom={false}
+        caption="Software Dev · Lennon Helman"
       />
     </main>
   );

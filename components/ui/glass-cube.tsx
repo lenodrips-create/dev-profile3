@@ -66,6 +66,13 @@ export interface GlassCubeProps extends Omit<React.HTMLAttributes<HTMLDivElement
   distance?: number
   /** The light studio (default), the dark "dusk" one, or "auto" to follow the page's light or dark theme. */
   theme?: "light" | "dark" | "auto"
+  /**
+   * Words that stand in the room beside the cube as thin black solid type: to its left as first seen, staying where
+   * they are as the camera goes round, so from behind they read mirrored. Set in the page's font.
+   */
+  caption?: string
+  /** The caption's font weight. Default 450. */
+  captionWeight?: number
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -382,6 +389,15 @@ uniform vec3 uGlassFrom;
 uniform float uShadow;
 uniform float uMilk;
 
+// the caption: words standing in the room as a thin solid of black, cut from a signed distance texture of the type
+uniform float uTextOn;
+uniform sampler2D uText;
+uniform vec3 uTextCenter;
+uniform vec2 uTextHalf;
+uniform float uTextDepth;
+uniform float uTextPx;
+uniform float uTextBevel;
+
 // the glass colour of the small cube being drawn, where the wave stands on it
 vec3 gGlass;
 
@@ -441,7 +457,92 @@ vec3 glowOn(vec3 p) {
   return e;
 }
 
+// where a ray crosses the box the words stand in
+bool textSpan(vec3 o, vec3 d, out vec2 span) {
+  vec3 extent = vec3(uTextHalf, uTextDepth);
+  vec3 side = vec3(d.x < 0.0 ? -1.0 : 1.0, d.y < 0.0 ? -1.0 : 1.0, d.z < 0.0 ? -1.0 : 1.0);
+  vec3 inv = side / max(abs(d), vec3(1e-6));
+  vec3 t0 = (uTextCenter - extent - o) * inv;
+  vec3 t1 = (uTextCenter + extent - o) * inv;
+  vec3 near = min(t0, t1);
+  vec3 far = max(t0, t1);
+  span = vec2(max(near.x, max(near.y, near.z)), min(far.x, min(far.y, far.z)));
+  return span.y > max(span.x, 0.0);
+}
+
+// distance to the words: the letters' outline from the texture, pushed out front and back, edges slightly rounded
+float textField(vec3 p) {
+  vec3 local = p - uTextCenter;
+  vec2 uv = vec2(local.x / (2.0 * uTextHalf.x) + 0.5, 0.5 - local.y / (2.0 * uTextHalf.y));
+  vec2 outside = max(abs(local.xy) - uTextHalf, 0.0);
+  float flat2 = texture(uText, clamp(uv, 0.0, 1.0)).r * uTextPx + length(outside);
+  vec2 w = vec2(flat2 + uTextBevel, abs(local.z) - uTextDepth + uTextBevel);
+  return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - uTextBevel;
+}
+
+// the first point a ray meets the words, or -1, looking no farther than far
+float textHit(vec3 o, vec3 d, float far) {
+  if (uTextOn < 0.5) return -1.0;
+  vec2 span;
+  if (!textSpan(o, d, span)) return -1.0;
+  float t = max(span.x, 0.0);
+  float end = min(span.y, far);
+  for (int i = 0; i < 128; i++) {
+    if (t > end) return -1.0;
+    float h = textField(o + d * t);
+    if (h < 0.0005) return t;
+    t += max(h * 0.9, 0.0006);
+  }
+  return -1.0;
+}
+
+vec3 textNormal(vec3 p) {
+  vec2 e = vec2(0.0015, 0.0);
+  return normalize(vec3(
+    textField(p + e.xyy) - textField(p - e.xyy),
+    textField(p + e.yxy) - textField(p - e.yxy),
+    textField(p + e.yyx) - textField(p - e.yyx)));
+}
+
+// black satin: a little light from the room, the coloured light of the cube close by, the studio and its lamps in
+// the gloss, strongest at a glancing angle so the sides and rounded edges read as solid
+vec3 textColor(vec3 p, vec3 d) {
+  vec3 n = textNormal(p);
+  if (dot(n, d) > 0.0) n = -n;
+  const vec3 key = vec3(-0.48, 0.77, 0.42);
+  float lit = 0.55 * max(dot(n, normalize(key)), 0.0) + 0.3 * (0.5 + 0.5 * n.y);
+  vec3 spill = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    vec3 v = fromCube(glowPlace(i)) - p;
+    float d2 = dot(v, v);
+    vec3 color = mix(uGlowFrom[i], uGlowColors[i], waveAt(glowPlace(i)));
+    spill += color * max(dot(n, v), 0.0) * inversesqrt(d2) / (d2 + 1.2);
+  }
+  vec3 base = vec3(0.022) * (0.35 + lit) + spill * 0.05;
+  vec3 r = reflect(d, n);
+  float f = 0.04 + 0.96 * pow(1.0 - clamp(dot(-d, n), 0.0, 1.0), 5.0);
+  return base + studio(r, 0.6) * f * 0.55 + lamps(r) * f * 0.25;
+}
+
+// the words' soft shadow on the pedestal and the floor, toward the sun
+float textShadow(vec3 p) {
+  if (uTextOn < 0.5) return 1.0;
+  vec2 span;
+  if (!textSpan(p, uLight, span)) return 1.0;
+  float t = max(span.x, 0.0);
+  float result = 1.0;
+  for (int i = 0; i < 40; i++) {
+    if (t > span.y) break;
+    float h = textField(p + uLight * t);
+    result = min(result, 5.0 * h / t);
+    if (result < 0.01) break;
+    t += clamp(h, 0.004, 0.15);
+  }
+  return mix(0.8, 1.0, smoothstep(0.0, 1.0, result));
+}
+
 vec3 stageTopLight(vec3 p, vec3 color) {
+  color *= textShadow(p);
   vec2 uv = p.xz / (2.0 * uLightExtent) + 0.5;
   vec2 texel = 1.0 / vec2(textureSize(uFloorLight, 0));
   vec3 light = texture(uFloorLight, uv).rgb * 0.4;
@@ -455,12 +556,14 @@ vec3 stageTopLight(vec3 p, vec3 color) {
 
 vec3 floorAt(vec3 p) {
   float r2 = dot(p.xz, p.xz);
-  return uFloorColor * mix(0.8, 1.0, exp(-r2 / 30.0)) + glowOn(p) * uSpill;
+  return uFloorColor * mix(0.8, 1.0, exp(-r2 / 30.0)) * textShadow(p) + glowOn(p) * uSpill;
 }
 
 vec3 world(vec3 o, vec3 d) {
   float depth;
   vec4 stage = renderStage(o, d, depth);
+  float word = textHit(o, d, depth);
+  if (word > 0.0) return textColor(o + d * word, d);
   if (stage.a > 0.999) return stage.rgb;
   vec3 back = background(d) + uHalo * exp(-22.0 * (1.0 - dot(d, normalize(uCube - o))));
   if (d.y < -0.0001) {
@@ -546,6 +649,9 @@ vec3 shade(vec3 origin, vec3 direction) {
   float id;
   float t = hitCube(o, d, id);
   if (t < 0.0) return world(origin, direction);
+  // the words may stand between the camera and the glass
+  float word = textHit(origin, direction, t);
+  if (word > 0.0) return textColor(origin + direction * word, direction);
   return glassCube(o, d, t);
 }
 
@@ -767,6 +873,101 @@ const WAVE_SOFT = 0.6
 const WAVE_REACH = 1.62 + WAVE_SOFT
 const WAVE_DONE: [Vec3, number] = [[1, 0, 0], 99]
 
+// the caption: where it stands and how long it may be, in the room's units
+const CAPTION_HEIGHT = 1.39
+const CAPTION_GAP = 2.3
+const CAPTION_MARGIN = 0.55
+const CAPTION_MIN = 1.6
+const CAPTION_MAX = 4.6
+
+interface CaptionField {
+  data: Float32Array
+  width: number
+  height: number
+  /** the letters' own length, in texels */
+  ink: number
+}
+
+// one row or column of the exact distance transform (Felzenszwalb and Huttenlocher), squared distances in place
+function distanceLine(grid: Float64Array, offset: number, stride: number, length: number, f: Float64Array, v: Uint16Array, z: Float64Array) {
+  v[0] = 0
+  z[0] = -1e20
+  z[1] = 1e20
+  f[0] = grid[offset]
+  for (let q = 1, k = 0, s = 0; q < length; q++) {
+    f[q] = grid[offset + q * stride]
+    const q2 = q * q
+    do {
+      const r = v[k]
+      s = (f[q] - f[r] + q2 - r * r) / (q - r) / 2
+    } while (s <= z[k] && --k > -1)
+    k++
+    v[k] = q
+    z[k] = s
+    z[k + 1] = 1e20
+  }
+  for (let q = 0, k = 0; q < length; q++) {
+    while (z[k + 1] < q) k++
+    const r = v[k]
+    const qr = q - r
+    grid[offset + q * stride] = f[r] + qr * qr
+  }
+}
+
+function distanceField(grid: Float64Array, width: number, height: number) {
+  const size = Math.max(width, height)
+  const f = new Float64Array(size)
+  const v = new Uint16Array(size)
+  const z = new Float64Array(size + 1)
+  for (let x = 0; x < width; x++) distanceLine(grid, x, width, height, f, v, z)
+  for (let y = 0; y < height; y++) distanceLine(grid, y * width, 1, width, f, v, z)
+}
+
+// The caption set in the page's own type and turned into a signed distance texture: texels outside the letters are
+// positive, inside negative, with the anti-aliased edge giving the outline to a fraction of a texel.
+function captionField(text: string, font: string, weight: number): CaptionField | null {
+  const SIZE = 128
+  const PAD = 20
+  const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true })
+  if (!paint) return null
+  const style = `${weight} ${SIZE}px ${font}`
+  paint.font = style
+  const m = paint.measureText(text)
+  const ink = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight)
+  const ascent = Math.ceil(m.actualBoundingBoxAscent)
+  const descent = Math.ceil(m.actualBoundingBoxDescent)
+  if (!ink || !ascent) return null
+  const width = ink + 2 * PAD
+  const height = ascent + descent + 2 * PAD
+  paint.canvas.width = width
+  paint.canvas.height = height
+  paint.font = style
+  paint.fillStyle = "#fff"
+  paint.fillText(text, PAD + m.actualBoundingBoxLeft, PAD + ascent)
+  const alpha = paint.getImageData(0, 0, width, height).data
+  const outer = new Float64Array(width * height)
+  const inner = new Float64Array(width * height)
+  for (let i = 0; i < width * height; i++) {
+    const a = alpha[4 * i + 3] / 255
+    if (a >= 1) {
+      outer[i] = 0
+      inner[i] = 1e20
+    } else if (a <= 0) {
+      outer[i] = 1e20
+      inner[i] = 0
+    } else {
+      const d = 0.5 - a
+      outer[i] = d > 0 ? d * d : 0
+      inner[i] = d < 0 ? d * d : 0
+    }
+  }
+  distanceField(outer, width, height)
+  distanceField(inner, width, height)
+  const data = new Float32Array(width * height)
+  for (let i = 0; i < width * height; i++) data[i] = Math.sqrt(outer[i]) - Math.sqrt(inner[i])
+  return { data, width, height, ink }
+}
+
 function hexToRgb(value: string): Vec3 {
   const hex = value.replace("#", "")
   const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex
@@ -860,8 +1061,51 @@ function createRenderer(canvas: HTMLCanvasElement) {
 
   gl.bindVertexArray(gl.createVertexArray())
 
+  // the caption's distance texture, on its own unit
+  gl.activeTexture(gl.TEXTURE2)
+  const textTexture = texture(gl.LINEAR)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 1, 1, 0, gl.RED, gl.FLOAT, new Float32Array([1]))
+  gl.activeTexture(gl.TEXTURE0)
+  gl.useProgram(view.p)
+  gl.uniform1i(view.at("uText"), 2)
+  gl.uniform1f(view.at("uTextOn"), 0)
+
   let quality = 1
   let viewHeight = 8.1
+  let aspectNow = 1
+  let caption: CaptionField | null = null
+  let captionDistance = 9.2
+
+  // The words stand at the cube's height, to its left as first seen, in the plane through its centre. They are as
+  // long as the frame has room for beside the cube (within limits), and their thickness goes with their size.
+  function layoutCaption() {
+    if (!caption) return
+    const halfFrame = 0.5 * aspectNow * viewHeight * (captionDistance / 17.15)
+    const right = -CAPTION_GAP
+    const length = Math.min(CAPTION_MAX, Math.max(CAPTION_MIN, halfFrame - CAPTION_MARGIN - CAPTION_GAP))
+    const px = length / caption.ink
+    const depth = Math.max(0.012, length * 0.0075)
+    gl!.useProgram(view.p)
+    gl!.uniform3f(view.at("uTextCenter"), right - length / 2, CAPTION_HEIGHT, 0)
+    gl!.uniform2f(view.at("uTextHalf"), (caption.width * px) / 2, (caption.height * px) / 2)
+    gl!.uniform1f(view.at("uTextPx"), px)
+    gl!.uniform1f(view.at("uTextDepth"), depth)
+    gl!.uniform1f(view.at("uTextBevel"), depth * 0.3)
+  }
+
+  function setCaption(field: CaptionField | null, distance: number) {
+    caption = field
+    captionDistance = distance
+    gl!.useProgram(view.p)
+    gl!.uniform1f(view.at("uTextOn"), field ? 1 : 0)
+    if (!field) return
+    gl!.activeTexture(gl!.TEXTURE2)
+    gl!.bindTexture(gl!.TEXTURE_2D, textTexture)
+    gl!.pixelStorei(gl!.UNPACK_ALIGNMENT, 1)
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.R16F, field.width, field.height, 0, gl!.RED, gl!.FLOAT, field.data)
+    gl!.activeTexture(gl!.TEXTURE0)
+    layoutCaption()
+  }
 
   function resize() {
     const width = Math.max(1, canvas.clientWidth)
@@ -882,6 +1126,8 @@ function createRenderer(canvas: HTMLCanvasElement) {
     viewHeight = Math.max(8.1, 8.4 / aspect)
     gl!.useProgram(view.p)
     gl!.uniform1f(view.at("uAspect"), aspect)
+    aspectNow = aspect
+    layoutCaption()
   }
 
   function setQuality(next: number) {
@@ -994,7 +1240,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     gl!.getExtension("WEBGL_lose_context")?.loseContext()
   }
 
-  return { draw, resize, setQuality, setRoom, setLook, setWave, dispose }
+  return { draw, resize, setQuality, setRoom, setLook, setWave, setCaption, dispose }
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -1116,6 +1362,8 @@ export function GlassCube({
   wheelZoom = true,
   zoom = true,
   distance,
+  caption,
+  captionWeight = 450,
   theme = "light",
   className,
   style,
@@ -1534,6 +1782,34 @@ export function GlassCube({
       canvas.remove()
     }
   }, [lookNow])
+
+  // the caption: set once the page's font has loaded, then laid out by the renderer
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    let cancelled = false
+    const place = async () => {
+      const renderer = rendererRef.current
+      if (!renderer) return
+      if (!caption) {
+        renderer.setCaption(null, 0)
+        kickRef.current()
+        return
+      }
+      const font = getComputedStyle(root).fontFamily || "sans-serif"
+      try {
+        await document.fonts.load(`${captionWeight} 128px ${font}`, caption)
+      } catch {}
+      if (cancelled || rendererRef.current !== renderer) return
+      const field = captionField(caption, font, captionWeight)
+      renderer.setCaption(field, distance ?? HERO.distance)
+      kickRef.current()
+    }
+    place()
+    return () => {
+      cancelled = true
+    }
+  }, [caption, captionWeight, distance])
 
   // colours and glass follow the props
   React.useEffect(() => {
