@@ -95,7 +95,8 @@ export function SiteMenu() {
           transitionDelay: open ? "0ms, 0ms" : "0ms, 900ms",
         }}
       >
-        <div className="flex items-start justify-end px-6 pt-6 text-[15px] leading-none font-medium tracking-[-0.01em] md:px-10 md:pt-8 md:text-base">
+        <div className="flex items-start justify-between px-6 pt-6 text-[15px] leading-none font-medium tracking-[-0.01em] md:px-10 md:pt-8 md:text-base">
+          <span>© Lennon Helman, Kepler Designs</span>
           <button
             ref={closeButton}
             type="button"

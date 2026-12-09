@@ -56,6 +56,8 @@ export interface GlassCubeProps extends Omit<React.HTMLAttributes<HTMLDivElement
   shadowTint?: number
   /** The camera flies around and the halves turn. With reduced motion everything stays still. Default true. */
   autoplay?: boolean
+  /** The camera flies around the cube by itself. False keeps it still while the cube goes on moving. Default true. */
+  fly?: boolean
   /** Drag, pinch, arrow keys, + / − and Home move the camera. Default true. */
   interactive?: boolean
   /** The mouse wheel zooms. Set false when the cube sits in a scrolling page. Default true. */
@@ -1358,6 +1360,7 @@ export function GlassCube({
   shadow = 1,
   shadowTint = 0.8,
   autoplay = true,
+  fly = true,
   interactive = true,
   wheelZoom = true,
   zoom = true,
@@ -1391,8 +1394,8 @@ export function GlassCube({
   const lookKey = JSON.stringify(look)
   const lookRef = React.useRef(look)
   lookRef.current = look
-  const options = React.useRef({ autoplay, interactive, wheelZoom, waveDuration, zoom, distance })
-  options.current = { autoplay, interactive, wheelZoom, waveDuration, zoom, distance }
+  const options = React.useRef({ autoplay, interactive, wheelZoom, waveDuration, zoom, distance, fly })
+  options.current = { autoplay, interactive, wheelZoom, waveDuration, zoom, distance, fly }
 
   // with `cycle`, the colours come from the set the cycle has reached, the rest of the look from the props
   const cycleKey = cycle?.join() ?? ""
@@ -1575,7 +1578,7 @@ export function GlassCube({
       if (raw !== null) keepPace(raw, now / 1000)
       const quiet = still()
       if (!drag && !pinch) idle += delta
-      flight = !quiet && idle >= AUTO_AFTER ? Math.min(1, flight + delta / 1.5) : 0
+      flight = !quiet && options.current.fly && idle >= AUTO_AFTER ? Math.min(1, flight + delta / 1.5) : 0
       if (flight > 0) {
         flightClock += delta
         const w = flight * flight * (3 - 2 * flight)
