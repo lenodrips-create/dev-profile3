@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CodeXml, Lightbulb, Rocket } from "lucide-react";
 
 import { Reveal } from "@/components/reveal";
 import { asset } from "@/lib/asset";
@@ -15,16 +16,19 @@ const PORTRAIT: string | null = "/about/portrait.webp";
 const APPROACH = [
   {
     title: "Idea",
+    icon: Lightbulb,
     text: "Turning a rough idea into a clear plan: what it should do, who it is for, and what it takes to make it great.",
     tags: ["Product Thinking", "Architecture", "Prototyping"],
   },
   {
     title: "Build",
+    icon: CodeXml,
     text: "Writing the software itself across the whole stack, with the care that makes it fast, reliable and good to use.",
     tags: ["Frontend", "Backend", "AI Integration", "Desktop Apps"],
   },
   {
     title: "Ship",
+    icon: Rocket,
     text: "Taking it all the way to release, so it installs cleanly, runs on every platform and keeps working after launch.",
     tags: ["Packaging", "CI / CD", "Documentation"],
   },
@@ -135,7 +139,14 @@ export default function AboutPage() {
               className="sticky mb-6 grid min-h-[70svh] gap-10 rounded-2xl border border-white/[0.06] bg-[#141517] p-6 shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.8)] md:grid-cols-2 md:p-10"
               style={{ top: `${72 + i * 28}px` }}
             >
-              <p className="font-mono text-xs text-neutral-500">{String(i + 1).padStart(2, "0")}</p>
+              <div className="flex flex-col">
+                <p className="font-mono text-xs text-neutral-500">{String(i + 1).padStart(2, "0")}</p>
+                <div className="mt-auto pt-10">
+                  <span className="inline-flex size-24 items-center justify-center rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.01] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] md:size-32">
+                    <step.icon aria-hidden="true" strokeWidth={1} className="size-11 text-neutral-300 md:size-14" />
+                  </span>
+                </div>
+              </div>
               <div className="flex flex-col">
                 <h2 className="text-[clamp(2.5rem,6vw,5rem)] leading-none font-light tracking-[-0.035em] text-neutral-100">{step.title}</h2>
                 <p className="mt-auto max-w-md pt-16 text-lg leading-snug text-neutral-300">{step.text}</p>
