@@ -14,7 +14,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Portfolio",
-  description: "Selected works: Jarvis, Nexus, Rooted and Kepler.",
+  description: "Selected works: Jarvis, Nexus and Kepler.",
 };
 
 export default function RootLayout({

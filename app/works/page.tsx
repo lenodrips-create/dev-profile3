@@ -20,11 +20,6 @@ const WORKS: WorksWheelItem[] = [
     href: "https://github.com/lenodrips-create/nexus",
   },
   {
-    title: "Rooted",
-    image: asset("/works/rooted.jpg"),
-    href: "https://github.com/lenodrips-create/Rooted",
-  },
-  {
     title: "Kepler",
     image: asset("/works/kepler.jpg"),
     href: "https://github.com/lenodrips-create/kepler",

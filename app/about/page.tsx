@@ -49,14 +49,13 @@ const WHY = [
   },
   {
     title: ["Shipped,", "Not Started"],
-    text: "Jarvis, Nexus, Rooted and Kepler are real, working software that people can download and run today.",
+    text: "Jarvis, Nexus and Kepler are real, working software that people can download and run today.",
   },
 ];
 
 const PROJECTS = [
   { name: "Jarvis", kind: "Voice assistant for Mac", href: "https://github.com/lenodrips-create/jarvis-ai" },
   { name: "Nexus", kind: "Multi-agent AI terminal", href: "https://github.com/lenodrips-create/nexus" },
-  { name: "Rooted", kind: "Bible reading web app", href: "https://github.com/lenodrips-create/Rooted" },
   { name: "Kepler", kind: "Desktop web browser", href: "https://github.com/lenodrips-create/kepler" },
 ];
 
