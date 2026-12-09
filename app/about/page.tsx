@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 // Set to the portrait's path in public/ (e.g. "/about/portrait.jpg") once it
 // is added; until then the hero keeps a soft placeholder in its place.
-const PORTRAIT: string | null = null;
+const PORTRAIT: string | null = "/about/portrait.webp";
 
 const APPROACH = [
   {
@@ -70,7 +70,7 @@ export default function AboutPage() {
         <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-full md:w-[55%]">
           {PORTRAIT ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={asset(PORTRAIT)} alt="" className="size-full object-cover object-top opacity-90" />
+            <img src={asset(PORTRAIT)} alt="" className="size-full object-cover object-[50%_20%]" />
           ) : (
             <div className="size-full bg-[radial-gradient(60%_55%_at_55%_40%,#2a2a2e_0%,#141416_55%,transparent_100%)]" />
           )}

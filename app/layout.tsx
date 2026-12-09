@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 import { CustomCursor } from "@/components/custom-cursor";
 import { SiteMenu } from "@/components/site-menu";
+import { SmoothScroll } from "@/components/smooth-scroll";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -26,6 +28,7 @@ export default function RootLayout({
         {children}
         <SiteMenu />
         <CustomCursor />
+        <SmoothScroll />
       </body>
     </html>
   );
