@@ -19,3 +19,7 @@ npm run dev
 ## Why `components/ui`
 
 shadcn's CLI and the components it installs import from `@/components/ui` and `@/lib/utils` (see `components.json`). Keeping these components there lets `npx shadcn add …` drop new components alongside them with no import changes.
+
+## Deploy (GitHub Pages)
+
+`.github/workflows/pages.yml` builds a static export (`out/`) and deploys it on every push to `main`. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site is served at `https://lenodrips-create.github.io/dev-profile3/`.
