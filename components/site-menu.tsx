@@ -24,6 +24,9 @@ export function SiteMenu() {
   const menuButton = React.useRef<HTMLButtonElement>(null)
   const closeButton = React.useRef<HTMLButtonElement>(null)
   const wasOpen = React.useRef(false)
+  // focus goes back to the Menu button only for keyboard users; a mouse click
+  // should not leave a focus ring on it
+  const byKeyboard = React.useRef(false)
 
   // a new page closes the menu
   React.useEffect(() => {
@@ -35,7 +38,10 @@ export function SiteMenu() {
     if (open) {
       wasOpen.current = true
       const onKey = (event: KeyboardEvent) => {
-        if (event.key === "Escape") setOpen(false)
+        if (event.key === "Escape") {
+          byKeyboard.current = true
+          setOpen(false)
+        }
       }
       const overflow = document.body.style.overflow
       document.body.style.overflow = "hidden"
@@ -49,7 +55,9 @@ export function SiteMenu() {
     }
     if (wasOpen.current) {
       wasOpen.current = false
-      menuButton.current?.focus({ preventScroll: true })
+      if (byKeyboard.current) menuButton.current?.focus({ preventScroll: true })
+      else (document.activeElement as HTMLElement | null)?.blur()
+      byKeyboard.current = false
     }
   }, [open])
 
@@ -63,9 +71,9 @@ export function SiteMenu() {
         aria-controls="site-menu"
         onClick={() => setOpen(true)}
         className={cn(
-          "fixed bottom-6 left-1/2 z-40 -translate-x-1/2 cursor-pointer bg-white px-7 py-3 text-[15px] leading-none font-medium tracking-[-0.01em] text-black",
+          "fixed bottom-6 left-1/2 z-40 -translate-x-1/2 cursor-pointer rounded-lg bg-white px-7 py-3 text-[15px] leading-none font-medium tracking-[-0.01em] text-black",
           "shadow-[0_1px_0_rgb(0_0_0/0.04),0_8px_24px_-10px_rgb(0_0_0/0.25)] ring-1 ring-black/10",
-          "transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black",
+          "transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400",
           open && "pointer-events-none opacity-0",
         )}
       >
@@ -87,12 +95,14 @@ export function SiteMenu() {
           transitionDelay: open ? "0ms, 0ms" : "0ms, 900ms",
         }}
       >
-        <div className="flex items-start justify-between px-6 pt-6 text-[15px] leading-none font-medium tracking-[-0.01em] md:px-10 md:pt-8 md:text-base">
-          <span>© Shanzhy</span>
+        <div className="flex items-start justify-end px-6 pt-6 text-[15px] leading-none font-medium tracking-[-0.01em] md:px-10 md:pt-8 md:text-base">
           <button
             ref={closeButton}
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={(event) => {
+              byKeyboard.current = event.detail === 0
+              setOpen(false)
+            }}
             className="cursor-pointer leading-none outline-none hover:opacity-60 focus-visible:underline focus-visible:underline-offset-4"
           >
             Close

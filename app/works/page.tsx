@@ -4,7 +4,7 @@ import { asset } from "@/lib/asset";
 import { WorksWheel, type WorksWheelItem } from "@/components/ui/works-wheel";
 
 export const metadata: Metadata = {
-  title: "Works — Shanzhy",
+  title: "Works",
 };
 
 // Screenshots of the projects themselves, taken from their GitHub repositories.

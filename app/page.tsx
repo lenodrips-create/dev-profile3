@@ -15,7 +15,14 @@ const PALETTES: GlassCubePalette[] = [
 export default function Home() {
   return (
     <main className="relative h-svh w-full">
-      <GlassCube cycle={PALETTES} cycleEvery={5000} waveDuration={2800} />
+      {/* the camera stays at one distance (no zoom); dragging still turns it */}
+      <GlassCube
+        cycle={PALETTES}
+        cycleEvery={5000}
+        waveDuration={2800}
+        distance={16}
+        zoom={false}
+      />
     </main>
   );
 }

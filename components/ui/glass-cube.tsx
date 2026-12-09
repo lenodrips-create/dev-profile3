@@ -60,6 +60,10 @@ export interface GlassCubeProps extends Omit<React.HTMLAttributes<HTMLDivElement
   interactive?: boolean
   /** The mouse wheel zooms. Set false when the cube sits in a scrolling page. Default true. */
   wheelZoom?: boolean
+  /** Wheel, pinch and + / − zoom the camera. False keeps the camera at its distance; dragging still turns it. Default true. */
+  zoom?: boolean
+  /** Hold the camera at this distance from the cube, also while it flies around by itself (9.2 close up, 25 far). */
+  distance?: number
   /** The light studio (default), the dark "dusk" one, or "auto" to follow the page's light or dark theme. */
   theme?: "light" | "dark" | "auto"
 }
@@ -1110,6 +1114,8 @@ export function GlassCube({
   autoplay = true,
   interactive = true,
   wheelZoom = true,
+  zoom = true,
+  distance,
   theme = "light",
   className,
   style,
@@ -1137,8 +1143,8 @@ export function GlassCube({
   const lookKey = JSON.stringify(look)
   const lookRef = React.useRef(look)
   lookRef.current = look
-  const options = React.useRef({ autoplay, interactive, wheelZoom, waveDuration })
-  options.current = { autoplay, interactive, wheelZoom, waveDuration }
+  const options = React.useRef({ autoplay, interactive, wheelZoom, waveDuration, zoom, distance })
+  options.current = { autoplay, interactive, wheelZoom, waveDuration, zoom, distance }
 
   // with `cycle`, the colours come from the set the cycle has reached, the rest of the look from the props
   const cycleKey = cycle?.join() ?? ""
@@ -1175,7 +1181,10 @@ export function GlassCube({
     const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
     const clampPitch = (v: number) => clamp(v, -0.6, 0.025)
     const clampDistance = (v: number) => clamp(v, HERO.distance, FAR)
-    const front = { yaw: 0, pitch: -0.3, distance: HERO.distance }
+    // a camera held at one distance, and whether the reader may zoom it
+    const held = () => (options.current.distance === undefined ? null : clampDistance(options.current.distance))
+    const canZoom = () => options.current.zoom && held() === null
+    const front = { yaw: 0, pitch: -0.3, distance: held() ?? HERO.distance }
     const pose = { ...front }
     const target = { ...front }
     const orient = new Float32Array(9)
@@ -1325,11 +1334,13 @@ export function GlassCube({
         const k = 1 - Math.exp(-delta * 1.8 * w)
         target.yaw += 0.35 * w * delta
         target.pitch += (-0.27 + 0.14 * Math.sin(flightClock * 0.62 - 0.216) - target.pitch) * k
-        target.distance += (15 + 5 * Math.sin(flightClock * 0.48 - Math.PI / 2) - target.distance) * k
+        if (held() === null) target.distance += (15 + 5 * Math.sin(flightClock * 0.48 - Math.PI / 2) - target.distance) * k
       }
       const ease = quiet || drag ? 1 : 1 - Math.exp(-delta * 22)
       pose.yaw += (target.yaw - pose.yaw) * ease
       pose.pitch += (target.pitch - pose.pitch) * ease
+      const hold = held()
+      if (hold !== null) target.distance = hold
       pose.distance += (target.distance - pose.distance) * (quiet || pinch ? 1 : 1 - Math.exp(-delta * 14))
       if (!quiet) {
         elapsed += delta
@@ -1423,7 +1434,7 @@ export function GlassCube({
       request()
     }
     const onDown = (event: PointerEvent) => {
-      if (!options.current.interactive || event.button !== 0 || pointers.size >= 2 || !orbit) return
+      if (!options.current.interactive || event.button !== 0 || pointers.size >= (canZoom() ? 2 : 1) || !orbit) return
       touched()
       orbit.setPointerCapture(event.pointerId)
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -1461,7 +1472,7 @@ export function GlassCube({
       if (event.key === "Home") {
         pose.yaw = Math.atan2(Math.sin(pose.yaw), Math.cos(pose.yaw))
         Object.assign(target, front)
-      } else if (["+", "=", "-", "_"].includes(event.key)) {
+      } else if (canZoom() && ["+", "=", "-", "_"].includes(event.key)) {
         const closer = event.key === "+" || event.key === "="
         target.distance = clampDistance(target.distance * (closer ? 1 / 1.15 : 1.15))
       } else if (arrows[event.key]) {
@@ -1473,7 +1484,7 @@ export function GlassCube({
       request()
     }
     const onWheel = (event: WheelEvent) => {
-      if (!options.current.interactive || (!options.current.wheelZoom && !event.ctrlKey)) return
+      if (!options.current.interactive || !canZoom() || (!options.current.wheelZoom && !event.ctrlKey)) return
       const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? root.clientHeight : 1
       const next = clampDistance(target.distance * Math.exp(event.deltaY * unit * (event.ctrlKey ? 0.012 : 0.0016)))
       // at the closest or farthest the wheel goes back to scrolling the page
@@ -1575,7 +1586,9 @@ export function GlassCube({
         />
       ) : null}
       <p id={hintId} className="sr-only">
-        Drag to turn the camera, or use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Home brings the camera back.
+        {zoom && distance === undefined
+          ? "Drag to turn the camera, or use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Home brings the camera back."
+          : "Drag to turn the camera, or use the arrow keys. Home brings the camera back."}
       </p>
       {failed ? (
         <p className="absolute inset-x-6 bottom-8 z-10 text-center text-sm text-neutral-700">This browser cannot draw the 3D cube (WebGL 2 is off).</p>

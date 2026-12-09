@@ -80,3 +80,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* the custom gray cursor replaces the system one on mouse and trackpad */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}

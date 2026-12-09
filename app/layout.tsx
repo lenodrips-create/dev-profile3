@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
+import { CustomCursor } from "@/components/custom-cursor";
 import { SiteMenu } from "@/components/site-menu";
 
 const inter = Inter({
@@ -10,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Shanzhy",
+  title: "Portfolio",
   description: "Selected works: Jarvis, Nexus, Rooted and Kepler.",
 };
 
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans antialiased`}>
         {children}
         <SiteMenu />
+        <CustomCursor />
       </body>
     </html>
   );
